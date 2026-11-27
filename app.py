@@ -1,12 +1,4 @@
-Aquí tienes la app **corregida y mejorada**:
 
-*   Botón con **flecha ➡️ "Pasar a la siguiente pregunta"** que aparece justo después de validar cada respuesta.
-*   En la **pregunta 20**, el botón cambia a **"🎯 ¿Cuánto sé de apologetica?"** y al hacer clic muestra el resultado con la **torta**.
-*   Sin dependencias externas (todo en Streamlit puro + CSS).
-
-Copia y guarda como `app.py`:
-
-```python
 import streamlit as st
 import random
 import copy
@@ -72,14 +64,12 @@ st.markdown("""
     .stButton > button:hover {
         background: #B22222;
     }
-    /* Botón siguiente especial */
     .btn-next > button {
         background: #1565C0 !important;
     }
     .btn-next > button:hover {
         background: #0D47A1 !important;
     }
-    /* Botón resultado especial */
     .btn-result > button {
         background: #8B0000 !important;
     }
@@ -388,4 +378,64 @@ BASE_QUESTIONS = [
             "Es una excomunión temporal."
         ],
         "correcta": 0,
-        "explicacion": "Una indulgencia remite la pena temporal por pecados ya perdonError: Software caused connection abort
+        "explicacion": "Una indulgencia remite la pena temporal por pecados ya perdonados en cuanto a la culpa. La Iglesia no vende el perdón; las limosnas son actos de caridad, no pago por indulgencia."
+    },
+    {
+        "tema": "Historia y Disciplina",
+        "pregunta": "¿Qué hace que un matrimonio sea nulo (anulación) en la Iglesia Católica?",
+        "opciones": [
+            "La falta de condiciones esenciales en el momento del consentimiento (falta de razón, vínculo previo, exclusión de fidelidad o prole, etc.).",
+            "Que la Iglesia 'divorcie' a los cónyuges tras un tiempo.",
+            "Que el matrimonio no se hiciera en una catedral.",
+            "Que uno de los cónyuges sea católico y el otro no."
+        ],
+        "correcta": 0,
+        "explicacion": "La Iglesia no divorcia, sino que declara que el matrimonio nunca fue válido por falta de condiciones esenciales en el consentimiento inicial."
+    }
+]
+
+# ======================
+# ESTADO DE SESIÓN
+# ======================
+def init_state():
+    if "stage" not in st.session_state:
+        st.session_state.stage = "inicio"
+        st.session_state.user_name = ""
+        st.session_state.score = 0
+        st.session_state.q_index = 0
+        st.session_state.answered = False
+        st.session_state.user_answers = []
+        st.session_state.streak = 0
+        st.session_state.max_streak = 0
+        qs = copy.deepcopy(BASE_QUESTIONS)
+        for q in qs:
+            opts = q["opciones"][:]
+            correct_text = opts[0]
+            random.shuffle(opts)
+            q["opciones_mostrar"] = opts
+            q["indice_correcto"] = opts.index(correct_text)
+        st.session_state.questions = qs
+
+init_state()
+
+# ======================
+# FUNCIONES AUXILIARES
+# ======================
+def clasificar(score, total):
+    if score >= 18:
+        return "🏆 Buen Apologeta", "Dominas la defensa de la fe católica. Conoces bien la Escritura, la Tradición, los sacramentos y la historia de la Iglesia. ¡Sigue siendo luz para los demás!"
+    elif score >= 13:
+        return "✝️ Católico por Convicción", "Tienes bases sólidas y conoces lo esencial de tu fe, pero aún hay temas que puedes profundizar. ¡No te detengas en el camino de la formación!"
+    else:
+        return "⚠️ Católico Ignorante / Futuro Protestante", "Tus conocimientos católicos son limitados y podrías caer fácilmente en errores o herejías. Es urgente que estudies el Catecismo y la apologética católica."
+
+def reset_quiz():
+    for key in list(st.session_state.keys()):
+        del st.session_state[key]
+    init_state()
+    st.rerun()
+
+# ======================
+# PANTALLA DE INICIO
+# ======================
+if st.sessionError: Software caused connection abort
